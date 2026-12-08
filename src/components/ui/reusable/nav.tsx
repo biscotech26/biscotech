@@ -21,7 +21,9 @@ export function HeaderRow({
   children: ReactNode;
 }) {
   const pathName = usePathname();
-  const isCoursePage = courseSlugs.some((slug) => pathName === `/academy/${slug}`);
+  const isCoursePage = courseSlugs.some(
+    (slug) => pathName === `/academy/${slug}`,
+  );
   // The registration pages (form, checkout, invoice) use the same simple header
   const isRegister = pathName.startsWith("/academy/register");
   if (!isCoursePage && !isRegister) return children;
@@ -68,7 +70,9 @@ export function FooterRow({
   children: ReactNode;
 }) {
   const pathName = usePathname();
-  const isCoursePage = courseSlugs.some((slug) => pathName === `/academy/${slug}`);
+  const isCoursePage = courseSlugs.some(
+    (slug) => pathName === `/academy/${slug}`,
+  );
 
   // Registration pages: Figma's dark footer with the logo tile, a tagline and the social icons
   if (pathName.startsWith("/academy/register")) {
@@ -80,7 +84,13 @@ export function FooterRow({
             aria-label="BiscoTech home"
             className="flex h-15 w-16 shrink-0 items-center justify-center rounded-2xl bg-cards-and-sections md:h-20 md:w-21.5 md:rounded-[1.25rem]"
           >
-            <Image src="/img/Logo.svg" alt="BiscoTech" width={60} height={71} className="h-auto w-11 md:w-15" />
+            <Image
+              src="/img/Logo.svg"
+              alt="BiscoTech"
+              width={60}
+              height={71}
+              className="h-auto w-11 md:w-15"
+            />
           </Link>
           <Typography variant="contactHeader" as="p" className="max-w-54">
             Skills today. Better opportunities tomorrow
@@ -209,10 +219,16 @@ function AcademyMenu({
                   onClick={close}
                   className={cn(
                     "block rounded-[0.5rem] px-3 py-2.5 transition-colors duration-200",
-                    pathName === href ? "bg-secondary-accent" : "hover:bg-secondary-accent/50",
+                    pathName === href
+                      ? "bg-secondary-accent"
+                      : "hover:bg-secondary-accent/50",
                   )}
                 >
-                  <Typography variant="navButton" as="span" className="text-primary-brand">
+                  <Typography
+                    variant="navButton"
+                    as="span"
+                    className="text-primary-brand"
+                  >
                     {course.title}
                   </Typography>
                 </Link>
@@ -225,7 +241,11 @@ function AcademyMenu({
               onClick={close}
               className="flex items-center justify-between rounded-[0.5rem] px-3 py-2.5 transition-colors duration-200 hover:bg-secondary-accent/50"
             >
-              <Typography variant="primaryButton" as="span" className="text-light-teal">
+              <Typography
+                variant="primaryButton"
+                as="span"
+                className="text-light-teal"
+              >
                 View all courses
               </Typography>
               <ArrowUpEnd className="size-4 text-light-teal" />
@@ -237,7 +257,11 @@ function AcademyMenu({
               onClick={close}
               className="flex items-center justify-between rounded-[0.5rem] px-3 py-2.5 transition-colors duration-200 hover:bg-secondary-accent/50"
             >
-              <Typography variant="primaryButton" as="span" className="text-light-teal">
+              <Typography
+                variant="primaryButton"
+                as="span"
+                className="text-light-teal"
+              >
                 Register for a course
               </Typography>
               <ArrowUpEnd className="size-4 text-light-teal" />
@@ -322,11 +346,27 @@ export function MobileMenu({ courses }: { courses: NavCourse[] }) {
         aria-label={open ? "Close menu" : "Open menu"}
         className="flex size-11 cursor-pointer items-center justify-center rounded-[0.625rem] text-primary-brand"
       >
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
           {open ? (
-            <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            <path
+              d="M6 6L18 18M18 6L6 18"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
           ) : (
-            <path d="M4 7H20M4 12H20M4 17H20" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            <path
+              d="M4 7H20M4 12H20M4 17H20"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
           )}
         </svg>
       </button>
@@ -345,12 +385,16 @@ export function MobileMenu({ courses }: { courses: NavCourse[] }) {
                 onClick={() => setOpen(false)}
                 className={cn(
                   "flex-1 rounded-[0.625rem] px-3 py-3 transition-colors duration-200",
-                  isActive ? "bg-secondary-accent" : "hover:bg-secondary-accent/50",
+                  isActive
+                    ? "bg-secondary-accent"
+                    : "hover:bg-secondary-accent/50",
                 )}
               >
                 <Typography
                   variant="navButton"
-                  className={isActive ? "text-primary-brand" : "text-text-charcoal"}
+                  className={
+                    isActive ? "text-primary-brand" : "text-text-charcoal"
+                  }
                 >
                   {label}
                 </Typography>
@@ -371,12 +415,18 @@ export function MobileMenu({ courses }: { courses: NavCourse[] }) {
                     className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-[0.625rem] text-primary-brand hover:bg-secondary-accent/50"
                   >
                     <ChevronDown
-                      className={cn("size-5 transition-transform duration-300", coursesOpen && "rotate-180")}
+                      className={cn(
+                        "size-5 transition-transform duration-300",
+                        coursesOpen && "rotate-180",
+                      )}
                     />
                   </button>
                 </div>
                 {coursesOpen && (
-                  <ul id="mobile-menu-courses" className="mt-1 ml-3 flex flex-col gap-0.5 border-l border-secondary-accent pl-2">
+                  <ul
+                    id="mobile-menu-courses"
+                    className="mt-1 ml-3 flex flex-col gap-0.5 border-l border-secondary-accent pl-2"
+                  >
                     {courses.map((course) => {
                       const courseHref = `/academy/${course.slug}`;
                       return (
@@ -386,10 +436,16 @@ export function MobileMenu({ courses }: { courses: NavCourse[] }) {
                             onClick={() => setOpen(false)}
                             className={cn(
                               "block rounded-[0.5rem] px-3 py-2.5 transition-colors duration-200",
-                              pathName === courseHref ? "bg-secondary-accent" : "hover:bg-secondary-accent/50",
+                              pathName === courseHref
+                                ? "bg-secondary-accent"
+                                : "hover:bg-secondary-accent/50",
                             )}
                           >
-                            <Typography variant="text" as="span" className="text-primary-brand">
+                            <Typography
+                              variant="text"
+                              as="span"
+                              className="text-primary-brand"
+                            >
                               {course.title}
                             </Typography>
                           </Link>
@@ -402,7 +458,11 @@ export function MobileMenu({ courses }: { courses: NavCourse[] }) {
                         onClick={() => setOpen(false)}
                         className="block rounded-[0.5rem] px-3 py-2.5 transition-colors duration-200 hover:bg-secondary-accent/50"
                       >
-                        <Typography variant="primaryButton" as="span" className="text-light-teal">
+                        <Typography
+                          variant="primaryButton"
+                          as="span"
+                          className="text-light-teal"
+                        >
                           Register for a course
                         </Typography>
                       </Link>
