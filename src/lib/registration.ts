@@ -12,7 +12,8 @@ export const experienceLevels = [
 
 export type ExperienceLevel = (typeof experienceLevels)[number]["id"];
 
-/** Online payment and bank transfer aren't live yet; paying at the academy makes an invoice */
+/** Online payment goes through Paystack and paying at the academy makes an invoice;
+ *  bank transfer isn't live yet */
 export const paymentOptions = [
   {
     id: "online",
@@ -36,9 +37,9 @@ export const paymentOptions = [
 
 export type PaymentOption = (typeof paymentOptions)[number]["id"];
 
-/** Shown when someone picks a payment method that isn't connected yet */
-export const ONLINE_PAYMENT_SOON =
-  "Online payment is coming soon. For now, choose Pay at the academy to get your invoice.";
+/** Shown when someone picks bank transfer, which isn't connected yet */
+export const BANK_TRANSFER_SOON =
+  "Bank transfer is coming soon. For now, pay online with your card or choose Pay at the academy.";
 
 export type Registration = {
   firstName: string;
@@ -55,6 +56,8 @@ export type Registration = {
   billingName?: string;
   /** Set when the visitor chooses to pay at the academy */
   invoice?: { number: string; issuedAt: string };
+  /** Set when an online (Paystack) payment is verified on the server */
+  paid?: { reference: string; paidAt: string; channel?: string };
 };
 
 export const emptyRegistration: Registration = {

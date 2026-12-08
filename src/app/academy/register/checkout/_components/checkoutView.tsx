@@ -5,11 +5,12 @@ import Button from "@/components/ui/button";
 import Typography from "@/components/ui/typography";
 import { ArrowUpEnd } from "@/components/ui/reusable/svg";
 import { formatNaira, trainingModes } from "@/lib/courses/fees";
+import { payWithPaystack } from "@/lib/paystack";
 import {
+  BANK_TRANSFER_SOON,
   isComplete,
   loadRegistration,
   newInvoiceNumber,
-  ONLINE_PAYMENT_SOON,
   paymentOptions,
   saveRegistration,
   type Registration,
@@ -19,14 +20,15 @@ import type { CourseOption } from "../../_components/registerFlow";
 import { RadioMark, TextField } from "../../_components/formParts";
 import { CapIcon, CardIcon, ShieldIcon } from "../../_components/registerIcons";
 
-// Figma's checkout ("Complete your payment"). Online payment and bank transfer aren't live yet,
-// so they show a "coming soon" message; paying at the academy creates an invoice to download
-// and bring along.
+// Figma's checkout ("Complete your payment"). Online payment opens Paystack's popup and, once
+// paid, shows the receipt; paying at the academy creates an invoice to download and bring
+// along. Bank transfer isn't live yet, so it shows a "coming soon" message.
 export default function CheckoutView({ courses }: { courses: CourseOption[] }) {
   const router = useRouter();
   const [data, setData] = useState<Registration | null>(null);
   const [checked, setChecked] = useState(false);
   const [toast, setToast] = useState("");
+  const [paying, setPaying] = useState(false);
   // Name on the payment; starts as the student's name but can differ (e.g. a parent paying)
   const [billingName, setBillingName] = useState("");
 
@@ -76,15 +78,54 @@ export default function CheckoutView({ courses }: { courses: CourseOption[] }) {
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!event.currentTarget.reportValidity() || !data) return;
-    if (!payAtAcademy) {
-      setToast(ONLINE_PAYMENT_SOON);
+    if (!event.currentTarget.reportValidity() || !data || paying) return;
+    if (data.payment === "bank") {
+      setToast(BANK_TRANSFER_SOON);
+      return;
+    }
+    if (data.payment === "online") {
+      void payOnline(data);
       return;
     }
     // Keep the same invoice if they come back and generate it again
     const invoice = data.invoice ?? { number: newInvoiceNumber(), issuedAt: new Date().toISOString() };
     saveRegistration({ ...data, billingName: billingName.trim(), invoice });
     router.push("/academy/register/invoice");
+  }
+
+  async function payOnline(registration: Registration) {
+    setPaying(true);
+    try {
+      const result = await payWithPaystack({
+        courseSlug: registration.courseSlug,
+        mode: registration.mode,
+        email: registration.email.trim(),
+        firstName: registration.firstName,
+        lastName: registration.lastName,
+        phone: registration.phone,
+        billingName: billingName.trim(),
+      });
+      if (result.status === "cancelled") {
+        setToast("Payment cancelled. You haven't been charged.");
+        return;
+      }
+      if (result.status === "unverified") {
+        setToast(
+          `We couldn't confirm your payment yet. If you were charged, contact us with reference ${result.reference}.`,
+        );
+        return;
+      }
+      saveRegistration({
+        ...registration,
+        billingName: billingName.trim(),
+        paid: { reference: result.reference, paidAt: result.paidAt, channel: result.channel },
+      });
+      router.push("/academy/register/invoice");
+    } catch (error) {
+      setToast(error instanceof Error ? error.message : "We couldn't start the payment. Please try again.");
+    } finally {
+      setPaying(false);
+    }
   }
 
   return (
@@ -153,7 +194,7 @@ export default function CheckoutView({ courses }: { courses: CourseOption[] }) {
                   checked={selected}
                   onChange={() => {
                     update({ payment: option.id });
-                    if (option.id !== "academy") setToast(ONLINE_PAYMENT_SOON);
+                    if (option.id === "bank") setToast(BANK_TRANSFER_SOON);
                   }}
                   className="sr-only"
                 />
@@ -163,7 +204,7 @@ export default function CheckoutView({ courses }: { courses: CourseOption[] }) {
                     <Typography variant="cardHeading" as="span" className="font-normal text-primary-brand">
                       {option.label}
                     </Typography>
-                    {option.id !== "academy" && (
+                    {option.id === "bank" && (
                       <span className="rounded-full bg-secondary-accent px-5 py-1.5">
                         <Typography variant="text" as="span" className="text-text-charcoal">
                           Coming soon
@@ -234,12 +275,17 @@ export default function CheckoutView({ courses }: { courses: CourseOption[] }) {
           </div>
         </div>
 
-        <Button type="submit" icon={<ArrowUpEnd />} className="w-full border-0 bg-primary-brand text-cards-and-sections">
-          {payAtAcademy ? "Generate invoice" : `Pay ${formatNaira(fee)}`}
+        <Button
+          type="submit"
+          disabled={paying}
+          icon={<ArrowUpEnd />}
+          className="w-full border-0 bg-primary-brand text-cards-and-sections disabled:opacity-70"
+        >
+          {payAtAcademy ? "Generate invoice" : paying ? "Opening secure payment…" : `Pay ${formatNaira(fee)}`}
         </Button>
       </form>
 
-      {/* "Coming soon" message for the payment methods that aren't connected yet */}
+      {/* Messages: bank transfer "coming soon", payment cancelled or failed */}
       <div
         role="status"
         aria-live="polite"

@@ -9,6 +9,8 @@ export type InvoiceFileData = {
   nextSteps: string[];
   contactLine: string;
   academy: { address: string; phone: string; email: string };
+  /** A receipt for a verified online payment rather than an invoice to pay */
+  paid?: boolean;
 };
 
 export type InvoiceFormat = "pdf" | "jpeg" | "png";
@@ -91,11 +93,12 @@ async function drawInvoice(data: InvoiceFileData) {
   ctx.textAlign = "left";
   ctx.fillStyle = colors.brand;
   ctx.font = `700 60px ${heading}`;
-  ctx.fillText("Invoice", MARGIN, 350);
+  ctx.fillText(data.paid ? "Receipt" : "Invoice", MARGIN, 350);
+  const statusColor = data.paid ? colors.teal : colors.pending;
   ctx.textAlign = "right";
-  ctx.fillStyle = colors.pending;
+  ctx.fillStyle = statusColor;
   ctx.font = `600 26px ${body}`;
-  ctx.fillText("Payment pending", WIDTH - MARGIN, 340);
+  ctx.fillText(data.paid ? "Payment successful" : "Payment pending", WIDTH - MARGIN, 340);
 
   // Amount due panel
   ctx.textAlign = "left";
@@ -105,7 +108,7 @@ async function drawInvoice(data: InvoiceFileData) {
   ctx.fill();
   ctx.fillStyle = colors.charcoal;
   ctx.font = `500 26px ${body}`;
-  ctx.fillText("AMOUNT DUE", MARGIN + 40, 460);
+  ctx.fillText(data.paid ? "AMOUNT PAID" : "AMOUNT DUE", MARGIN + 40, 460);
   ctx.fillStyle = colors.brand;
   ctx.font = `600 54px ${heading}`;
   ctx.fillText(data.amount, MARGIN + 40, 530);
@@ -118,7 +121,7 @@ async function drawInvoice(data: InvoiceFileData) {
     ctx.font = `400 26px ${body}`;
     ctx.fillText(label, MARGIN, y);
     ctx.textAlign = "right";
-    ctx.fillStyle = label === "Payment status" ? colors.pending : colors.brand;
+    ctx.fillStyle = label === "Payment status" ? statusColor : colors.brand;
     ctx.font = `600 26px ${body}`;
     ctx.fillText(value, WIDTH - MARGIN, y);
     ctx.fillStyle = "#e3ece9";
@@ -149,7 +152,7 @@ async function drawInvoice(data: InvoiceFileData) {
   ctx.textAlign = "center";
   ctx.fillStyle = colors.teal;
   ctx.font = `500 22px ${body}`;
-  ctx.fillText(`Invoice ${data.number} · Issued ${data.issued} · biscotech.org`, WIDTH / 2, HEIGHT - 70);
+  ctx.fillText(`${data.paid ? "Receipt" : "Invoice"} ${data.number} · ${data.paid ? "Paid" : "Issued"} ${data.issued} · biscotech.org`, WIDTH / 2, HEIGHT - 70);
 
   return canvas;
 }
@@ -216,7 +219,7 @@ function save(blob: Blob, filename: string) {
 /** Draws the invoice and saves it in the chosen format */
 export async function downloadInvoice(data: InvoiceFileData, format: InvoiceFormat) {
   const canvas = await drawInvoice(data);
-  const name = `BiscoTech-invoice-${data.number}`;
+  const name = `BiscoTech-${data.paid ? "receipt" : "invoice"}-${data.number}`;
 
   if (format === "png") return save(await canvasBlob(canvas, "image/png"), `${name}.png`);
 
