@@ -1,13 +1,13 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import Button from "@/components/ui/button";
 import Typography from "@/components/ui/typography";
 import { ArrowUpEnd } from "@/components/ui/reusable/svg";
 import { formatNaira, trainingModes } from "@/lib/courses/fees";
 import { payWithPaystack } from "@/lib/paystack";
 import {
-  BANK_TRANSFER_SOON,
   isComplete,
   loadRegistration,
   newInvoiceNumber,
@@ -20,14 +20,13 @@ import type { CourseOption } from "../../_components/registerFlow";
 import { RadioMark, TextField } from "../../_components/formParts";
 import { CapIcon, CardIcon, ShieldIcon } from "../../_components/registerIcons";
 
-// Figma's checkout ("Complete your payment"). Online payment opens Paystack's popup and, once
-// paid, shows the receipt; paying at the academy creates an invoice to download and bring
-// along. Bank transfer isn't live yet, so it shows a "coming soon" message.
+// Figma's checkout ("Complete your payment"). Online payment opens Paystack's popup (card,
+// bank transfer, USSD) and, once paid, shows the receipt; paying at the academy creates an
+// invoice to download and bring along. Messages pop up as site toasts (Sonner).
 export default function CheckoutView({ courses }: { courses: CourseOption[] }) {
   const router = useRouter();
   const [data, setData] = useState<Registration | null>(null);
   const [checked, setChecked] = useState(false);
-  const [toast, setToast] = useState("");
   const [paying, setPaying] = useState(false);
   // Name on the payment; starts as the student's name but can differ (e.g. a parent paying)
   const [billingName, setBillingName] = useState("");
@@ -41,13 +40,6 @@ export default function CheckoutView({ courses }: { courses: CourseOption[] }) {
     if (saved) setBillingName(saved.billingName ?? `${saved.firstName} ${saved.lastName}`);
     setChecked(true);
   }, []);
-
-  // Hide the toast after a few seconds
-  useEffect(() => {
-    if (!toast) return;
-    const timer = setTimeout(() => setToast(""), 4500);
-    return () => clearTimeout(timer);
-  }, [toast]);
 
   if (!checked) return <section className="min-h-[60vh] bg-main-background" />;
 
@@ -79,10 +71,6 @@ export default function CheckoutView({ courses }: { courses: CourseOption[] }) {
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!event.currentTarget.reportValidity() || !data || paying) return;
-    if (data.payment === "bank") {
-      setToast(BANK_TRANSFER_SOON);
-      return;
-    }
     if (data.payment === "online") {
       void payOnline(data);
       return;
@@ -106,13 +94,14 @@ export default function CheckoutView({ courses }: { courses: CourseOption[] }) {
         billingName: billingName.trim(),
       });
       if (result.status === "cancelled") {
-        setToast("Payment cancelled. You haven't been charged.");
+        toast("Payment cancelled. You haven't been charged.");
         return;
       }
       if (result.status === "unverified") {
-        setToast(
-          `We couldn't confirm your payment yet. If you were charged, contact us with reference ${result.reference}.`,
-        );
+        toast.error("We couldn't confirm your payment yet.", {
+          description: `If you were charged, contact us with reference ${result.reference}.`,
+          duration: Infinity,
+        });
         return;
       }
       saveRegistration({
@@ -122,7 +111,7 @@ export default function CheckoutView({ courses }: { courses: CourseOption[] }) {
       });
       router.push("/academy/register/invoice");
     } catch (error) {
-      setToast(error instanceof Error ? error.message : "We couldn't start the payment. Please try again.");
+      toast.error(error instanceof Error ? error.message : "We couldn't start the payment. Please try again.");
     } finally {
       setPaying(false);
     }
@@ -192,26 +181,14 @@ export default function CheckoutView({ courses }: { courses: CourseOption[] }) {
                   name="payment"
                   value={option.id}
                   checked={selected}
-                  onChange={() => {
-                    update({ payment: option.id });
-                    if (option.id === "bank") setToast(BANK_TRANSFER_SOON);
-                  }}
+                  onChange={() => update({ payment: option.id })}
                   className="sr-only"
                 />
                 <RadioMark checked={selected} />
                 <span className="flex flex-1 flex-col gap-2.5">
-                  <span className="flex flex-wrap items-center justify-between gap-2">
-                    <Typography variant="cardHeading" as="span" className="font-normal text-primary-brand">
-                      {option.label}
-                    </Typography>
-                    {option.id === "bank" && (
-                      <span className="rounded-full bg-secondary-accent px-5 py-1.5">
-                        <Typography variant="text" as="span" className="text-text-charcoal">
-                          Coming soon
-                        </Typography>
-                      </span>
-                    )}
-                  </span>
+                  <Typography variant="cardHeading" as="span" className="font-normal text-primary-brand">
+                    {option.label}
+                  </Typography>
                   {"detail" in option && (
                     <span className="flex items-center gap-3 text-light-teal">
                       <CardIcon />
@@ -284,20 +261,6 @@ export default function CheckoutView({ courses }: { courses: CourseOption[] }) {
           {payAtAcademy ? "Generate invoice" : paying ? "Opening secure payment…" : `Pay ${formatNaira(fee)}`}
         </Button>
       </form>
-
-      {/* Messages: bank transfer "coming soon", payment cancelled or failed */}
-      <div
-        role="status"
-        aria-live="polite"
-        className={cn(
-          "fixed inset-x-4 bottom-6 z-50 mx-auto max-w-md rounded-[0.625rem] bg-primary-brand px-5 py-4 text-cards-and-sections shadow-[0_1rem_2rem_-0.75rem_rgba(18,63,58,0.6)] transition-[opacity,translate] duration-300",
-          toast ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0",
-        )}
-      >
-        <Typography variant="body" as="p">
-          {toast || " "}
-        </Typography>
-      </div>
     </section>
   );
 }

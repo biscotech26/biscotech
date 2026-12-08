@@ -3,13 +3,13 @@ import type { CSSProperties } from "react";
 import { Toaster as Sonner } from "sonner";
 
 // The site's toasts (Sonner), placed once in the root layout. Call toast.success(...) /
-// toast.error(...) from "sonner" anywhere. Top centre so they don't sit under the WhatsApp
+// toast.error(...) from "sonner" anywhere. Top left so they don't sit under the WhatsApp
 // button; site colours, DM Sans and 20px corners. They pause while hovered and can be
 // swiped away on phones.
 export default function Toaster() {
   return (
     <Sonner
-      position="top-center"
+      position="top-left"
       richColors
       closeButton
       duration={7000}
