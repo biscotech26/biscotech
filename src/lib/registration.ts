@@ -12,8 +12,8 @@ export const experienceLevels = [
 
 export type ExperienceLevel = (typeof experienceLevels)[number]["id"];
 
-/** Online payment goes through Paystack and paying at the academy makes an invoice;
- *  bank transfer isn't live yet */
+/** Online payment goes through Paystack (card, bank transfer, USSD); paying at the academy
+ *  makes an invoice */
 export const paymentOptions = [
   {
     id: "online",
@@ -21,11 +21,6 @@ export const paymentOptions = [
     description: "Pay using your debit or credit card through our secure payment gateway.",
     detail: "Visa. Mastercard. Verve",
     badge: "Secured",
-  },
-  {
-    id: "bank",
-    label: "Bank transfer",
-    description: "Transfer through supported bank payment options.",
   },
   {
     id: "academy",
@@ -36,10 +31,6 @@ export const paymentOptions = [
 ] as const;
 
 export type PaymentOption = (typeof paymentOptions)[number]["id"];
-
-/** Shown when someone picks bank transfer, which isn't connected yet */
-export const BANK_TRANSFER_SOON =
-  "Bank transfer is coming soon. For now, pay online with your card or choose Pay at the academy.";
 
 export type Registration = {
   firstName: string;
@@ -77,7 +68,11 @@ const STORAGE_KEY = "biscotech-registration";
 export function loadRegistration(): Registration | null {
   try {
     const saved = sessionStorage.getItem(STORAGE_KEY);
-    return saved ? { ...emptyRegistration, ...(JSON.parse(saved) as Registration) } : null;
+    if (!saved) return null;
+    const registration = { ...emptyRegistration, ...(JSON.parse(saved) as Registration) };
+    // An older saved choice (e.g. the removed bank transfer) falls back to online payment
+    if (!paymentOptions.some((option) => option.id === registration.payment)) registration.payment = "online";
+    return registration;
   } catch {
     return null;
   }

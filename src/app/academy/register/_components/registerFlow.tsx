@@ -45,9 +45,6 @@ const modeIcons: Record<TrainingMode, ReactNode> = {
   executive: <StarBadgeIcon className="size-8" />,
 };
 
-// Figma's review step offers these two; checkout offers all three
-const reviewPayments = paymentOptions.filter((option) => option.id !== "bank");
-
 // The three-step registration form (Figma: Course Registration, Courses and pref, Review and
 // confirm). Each step checks its own fields before moving on; answers are saved in the browser
 // so checkout can read them and "Back" from checkout returns with everything filled in.
@@ -321,7 +318,7 @@ export default function RegisterFlow({
                       text="Choose how you would like to pay your course fee."
                     />
                     <div className="flex flex-col gap-4 lg:max-w-223.5">
-                      {reviewPayments.map((option) => {
+                      {paymentOptions.map((option) => {
                         const checked = data.payment === option.id;
                         return (
                           <label
