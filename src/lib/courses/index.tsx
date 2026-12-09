@@ -175,7 +175,7 @@ export const courses: Course[] = [
   {
     slug: "product-design",
     duration: "12 weeks",
-    fees: { physical: 200000, online: 150000, executive: 250000 },
+    fees: { physical: 50, online: 50, executive: 50 },
     tag: "01 / DESIGN",
     icon: <NorthStar />,
     title: "Product Design",
@@ -187,7 +187,7 @@ export const courses: Course[] = [
   {
     slug: "digital-marketing",
     duration: "12 weeks",
-    fees: { physical: 150000, online: 100000, executive: 200000 },
+    fees: { physical: 50, online: 50, executive: 50 },
     tag: "02 / GROW",
     icon: <DarkArrowRightUp />,
     title: "Digital Marketing",
@@ -199,7 +199,7 @@ export const courses: Course[] = [
   {
     slug: "front-end-development",
     duration: "14 weeks",
-    fees: { physical: 200000, online: 150000, executive: 300000 },
+    fees: { physical: 50, online: 50, executive: 50 },
     tag: "03 / FRONT END",
     icon: <CodeIcon />,
     title: "Front-End Development",
@@ -211,7 +211,7 @@ export const courses: Course[] = [
   {
     slug: "back-end-development",
     duration: "12 weeks",
-    fees: { physical: 200000, online: 150000, executive: 300000 },
+    fees: { physical: 50, online: 50, executive: 50 },
     tag: "04 / BACK END",
     icon: <CommandKeyIcon />,
     title: "Back-End Development",
@@ -223,7 +223,7 @@ export const courses: Course[] = [
   {
     slug: "app-development",
     duration: "12 weeks",
-    fees: { physical: 250000, online: 150000, executive: 300000 },
+    fees: { physical: 50, online: 50, executive: 50 },
     tag: "05 / MOBILE",
     icon: <SmartphoneIcon />,
     title: "App Development",
@@ -235,7 +235,7 @@ export const courses: Course[] = [
   {
     slug: "full-stack-development",
     duration: "16–20 weeks",
-    fees: { physical: 350000, online: 250000, executive: 500000 },
+    fees: { physical: 50, online: 50, executive: 50 },
     tag: "06 / FULL STACK",
     icon: <LayersIcon />,
     title: "Full stack Development",
@@ -247,7 +247,7 @@ export const courses: Course[] = [
   {
     slug: "python-backend-development",
     duration: "12 weeks",
-    fees: { physical: 150000, online: 120000, executive: 250000 },
+    fees: { physical: 50, online: 50, executive: 50 },
     tag: "07 / PYTHON",
     icon: <CodeIcon />,
     title: "Python Backend Development",
